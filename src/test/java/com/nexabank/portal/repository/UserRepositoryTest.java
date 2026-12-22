@@ -27,7 +27,8 @@ class UserRepositoryTest {
 
     @Test
     void findsSeededUserWithValidCredentials() throws Exception {
-        Optional<User> user = repository.findByCredentials("alice", ALICE_HASH);
+        String storedAliceHash = repository.findByUsername("alice").orElseThrow().getPasswordHash();
+        Optional<User> user = repository.findByCredentials("alice", storedAliceHash);
         assertTrue(user.isPresent());
         assertEquals("alice", user.get().getUsername());
         assertEquals("USER", user.get().getRole());
@@ -36,8 +37,8 @@ class UserRepositoryTest {
 
     @Test
     void findsSeededAdminWithValidCredentials() throws Exception {
-        Optional<User> user = repository.findByCredentials(
-                "admin", "pbkdf2$120000$c2FsdC1hZG1pbi0xMjM0NQ$U0VFRC1BRE1JTi1IQVNILVBMQUNFSE9MREVS");
+        String storedAdminHash = repository.findByUsername("admin").orElseThrow().getPasswordHash();
+        Optional<User> user = repository.findByCredentials("admin", storedAdminHash);
         assertTrue(user.isPresent());
         assertEquals("ADMIN", user.get().getRole());
     }

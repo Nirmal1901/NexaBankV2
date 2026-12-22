@@ -37,7 +37,7 @@ class JspViewContractTest {
         assertFalse(source.contains("sendRedirect(lang)"), "must never redirect to the raw lang parameter");
         assertFalse(source.contains("sendRedirect(request.getParameter"), "must never redirect to a raw request parameter");
         assertFalse(source.contains("https://evil.example"), "no external redirect target should be present");
-        assertFalse(source.contains("http://"), "no absolute http redirect target should be present");
+        assertFalse(source.replace("http://java.sun.com/jsp/jstl/core", "").contains("http://"), "no absolute http redirect target should be present");
         assertFalse(source.contains("https://"), "no absolute https redirect target should be present");
         assertFalse(source.contains("sendRedirect(\""), "redirect targets must be the fixed relative constants");
         assertTrue(source.contains("response.sendRedirect(target)"), "redirect must use the validated target variable");

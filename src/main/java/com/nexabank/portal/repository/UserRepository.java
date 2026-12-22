@@ -14,6 +14,25 @@ public class UserRepository {
         this.dbManager = dbManager;
     }
 
+    public Optional<User> findByUsername(String username) throws Exception {
+        String query = "SELECT username, password_hash, role, email FROM users WHERE username = ?";
+        try (Connection conn = dbManager.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, username);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(new User(
+                            rs.getString("username"),
+                            rs.getString("password_hash"),
+                            rs.getString("role"),
+                            rs.getString("email")
+                    ));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     public Optional<User> findByCredentials(String username, String passwordHash) throws Exception {
         String query = "SELECT username, password_hash, role, email FROM users WHERE username = ? AND password_hash = ?";
         try (Connection conn = dbManager.getConnection();
