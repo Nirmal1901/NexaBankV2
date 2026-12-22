@@ -26,7 +26,10 @@ public class LoginServlet extends HttpServlet {
             Optional<User> user = authService.authenticate(username, password);
             if (user.isPresent()) {
                 Cookie sessionCookie = new Cookie("NB_SESSION", user.get().getUsername());
-                resp.addCookie(sessionCookie);
+                sessionCookie.setSecure(true);
+                sessionCookie.setHttpOnly(true);
+                sessionCookie.setPath("/");
+                resp.addHeader("Set-Cookie", "NB_SESSION=" + user.get().getUsername() + "; Path=/; Secure; HttpOnly; SameSite=Lax");
                 resp.sendRedirect(next != null ? next : "/bank/main.jsp");
             } else {
                 resp.getWriter().write("Login failed for user: " + username);
