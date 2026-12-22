@@ -15,7 +15,7 @@ public class AuthService {
     }
 
     public Optional<User> authenticate(String username, String rawPassword) throws Exception {
-        String hashed = cryptoUtil.hashPassword(rawPassword);
-        return userRepository.findByCredentials(username, hashed);
+        return userRepository.findByUsername(username)
+                .filter(user -> cryptoUtil.verifyPassword(rawPassword, user.getPasswordHash()));
     }
 }
