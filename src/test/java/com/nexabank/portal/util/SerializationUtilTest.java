@@ -34,6 +34,26 @@ class SerializationUtilTest {
     }
 
     @Test
+    void roundTripsAnAllowListedUserWithAllFieldsIntact() throws Exception {
+        User original = new User("admin", "pbkdf2$120000$c2FsdA$U0VFRC1BRE1JTg", "ADMIN", "admin@nexabank.local");
+        User restored = assertInstanceOf(User.class,
+                serializationUtil.restoreSessionPayload(serialize(original)));
+        assertEquals("admin", restored.getUsername());
+        assertEquals("pbkdf2$120000$c2FsdA$U0VFRC1BRE1JTg", restored.getPasswordHash());
+        assertEquals("ADMIN", restored.getRole());
+        assertEquals("admin@nexabank.local", restored.getEmail());
+    }
+
+    @Test
+    void roundTripsAnAllowListedUserWithNullFields() throws Exception {
+        User original = new User("bob", null, "USER", null);
+        User restored = assertInstanceOf(User.class,
+                serializationUtil.restoreSessionPayload(serialize(original)));
+        assertEquals("bob", restored.getUsername());
+        assertEquals("USER", restored.getRole());
+    }
+
+    @Test
     void rejectsSerializedHashMapOutsideTheAllowList() throws Exception {
         HashMap<String, String> map = new HashMap<>();
         map.put("k", "v");
@@ -51,5 +71,16 @@ class SerializationUtilTest {
     void rejectsOversizedPayload() {
         String oversized = Base64.getEncoder().encodeToString(new byte[70000]);
         assertThrows(IllegalArgumentException.class, () -> serializationUtil.restoreSessionPayload(oversized));
+    }
+
+    @Test
+    void rejectsMalformedBase64Payload() {
+        assertThrows(IllegalArgumentException.class,
+                () -> serializationUtil.restoreSessionPayload("not-valid-base64!!!"));
+    }
+
+    @Test
+    void rejectsEmptyPayload() {
+        assertThrows(Exception.class, () -> serializationUtil.restoreSessionPayload(""));
     }
 }

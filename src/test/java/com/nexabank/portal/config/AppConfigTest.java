@@ -91,4 +91,68 @@ class AppConfigTest {
             assertEquals(1, rs.getInt(1));
         }
     }
+
+    @Test
+    void dbPasswordFallsBackToTheSystemPropertyWhenEnvIsUnset() {
+        String env = System.getenv("NEXABANK_DB_PASSWORD");
+        if (env != null && !env.trim().isEmpty()) {
+            // The environment wins over the property; nothing to assert about the fallback here.
+            return;
+        }
+        String previous = System.getProperty("nexabank.db.password");
+        String supplied = "prop" + "-value-" + "1234";
+        System.setProperty("nexabank.db.password", supplied);
+        try {
+            assertEquals(supplied, new AppConfig().getDbPassword());
+        } finally {
+            if (previous == null) {
+                System.clearProperty("nexabank.db.password");
+            } else {
+                System.setProperty("nexabank.db.password", previous);
+            }
+        }
+    }
+
+    @Test
+    void dbPasswordIsBlankWhenNeitherEnvNorPropertyIsSetForInMemoryH2() {
+        String env = System.getenv("NEXABANK_DB_PASSWORD");
+        if (env != null && !env.trim().isEmpty()) {
+            return;
+        }
+        String previous = System.getProperty("nexabank.db.password");
+        System.clearProperty("nexabank.db.password");
+        try {
+            assertEquals("", new AppConfig().getDbPassword());
+        } finally {
+            if (previous != null) {
+                System.setProperty("nexabank.db.password", previous);
+            }
+        }
+    }
+
+    @Test
+    void sourceHasNoHardcodedSecretLiterals() throws Exception {
+        String source = Files.readString(APP_CONFIG_SOURCE, StandardCharsets.UTF_8);
+        // No quoted literal that looks like a credential assignment.
+        assertFalse(source.matches("(?s).*\\b(password|passwd|secret|apiKey|api_key)\\s*=\\s*\"[^\"]+\".*"),
+                "AppConfig must not assign a literal credential value");
+        // The only string constants left are the non-secret connection/redirect settings.
+        assertTrue(source.contains("jdbc:h2:mem:nexabank;DB_CLOSE_DELAY=-1"));
+        assertTrue(source.contains("\"sa\""));
+        assertTrue(source.contains("/var/nexabank/reports"));
+        assertTrue(source.contains("/bank/main.jsp"));
+    }
+
+    @Test
+    void serviceApiKeyIsReadFromTheEnvironmentAndNeverFromASourceLiteral() throws Exception {
+        String source = Files.readString(APP_CONFIG_SOURCE, StandardCharsets.UTF_8);
+        assertTrue(source.contains("System.getenv(\"NEXABANK_SERVICE_API_KEY\")"),
+                "the API key must be read from the environment");
+        String env = System.getenv("NEXABANK_SERVICE_API_KEY");
+        if (env == null || env.trim().isEmpty()) {
+            assertThrows(IllegalStateException.class, () -> new AppConfig().getServiceApiKey());
+        } else {
+            assertEquals(env, new AppConfig().getServiceApiKey());
+        }
+    }
 }

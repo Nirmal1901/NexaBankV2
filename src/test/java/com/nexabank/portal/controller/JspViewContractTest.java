@@ -77,4 +77,45 @@ class JspViewContractTest {
         assertTrue(source.contains("<c:out value=\"${param.theme}\"/>"),
                 "theme must be rendered through c:out");
     }
+
+    @Test
+    void applyJspStillRendersTheApplicantLabelAndPageChrome() throws Exception {
+        String source = Files.readString(APPLY_JSP, StandardCharsets.UTF_8);
+        assertTrue(source.contains("Application Status"), "the page heading must remain");
+        assertTrue(source.contains("Applicant:"), "the applicant label must remain");
+        assertTrue(source.contains("${param.applicant}"), "the applicant parameter must still be rendered");
+        assertTrue(source.contains("contentType=\"text/html;charset=UTF-8\""),
+                "the page must keep its UTF-8 HTML content type");
+        assertTrue(source.contains("taglib prefix=\"c\""), "the JSTL core taglib must remain declared");
+    }
+
+    @Test
+    void customizeJspStillRendersTheLanguagePageAndThemeLabel() throws Exception {
+        String source = Files.readString(CUSTOMIZE_JSP, StandardCharsets.UTF_8);
+        assertTrue(source.contains("Preferred Language:"), "the language label must remain");
+        assertTrue(source.contains("${param.theme}"), "the theme parameter must still be rendered");
+        assertTrue(source.contains("contentType=\"text/html;charset=UTF-8\""),
+                "the page must keep its UTF-8 HTML content type");
+        assertTrue(source.contains("taglib prefix=\"c\""), "the JSTL core taglib must remain declared");
+    }
+
+    @Test
+    void customizeJspStillRedirectsKnownLanguagesToTheirRelativeTargets() throws Exception {
+        String source = Files.readString(CUSTOMIZE_JSP, StandardCharsets.UTF_8);
+        assertTrue(source.contains("\"en\".equals(lang) ? \"/bank/main.jsp?lang=en\""),
+                "lang=en must still redirect to the relative /bank/main.jsp?lang=en target");
+        assertTrue(source.contains("\"fr\".equals(lang) ? \"/bank/main.jsp?lang=fr\""),
+                "lang=fr must still redirect to the relative /bank/main.jsp?lang=fr target");
+        assertTrue(source.contains("response.sendRedirect(target)"),
+                "the validated target must still be passed to sendRedirect");
+    }
+
+    @Test
+    void customizeJspLeavesUnknownLanguagesWithoutARedirect() throws Exception {
+        String source = Files.readString(CUSTOMIZE_JSP, StandardCharsets.UTF_8);
+        assertTrue(source.contains(": null;"),
+                "unknown lang values must resolve to a null target so no redirect is issued");
+        assertTrue(source.contains("if (target != null)"),
+                "sendRedirect must only run when a validated target exists");
+    }
 }

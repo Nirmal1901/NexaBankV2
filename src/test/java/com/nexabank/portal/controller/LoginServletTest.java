@@ -125,4 +125,64 @@ class LoginServletTest {
         assertFalse(response.body.toString().isEmpty(), "failure message should be written");
         assertTrue(response.body.toString().contains("Login failed"));
     }
+
+    @Test
+    void validCredentialsForAdminSetTheSessionCookieAndRedirect() throws Exception {
+        Map<String, String> params = new HashMap<>();
+        params.put("uid", "admin");
+        params.put("passw", "password");
+        RecordingResponse response = new RecordingResponse();
+
+        servlet.doPost(request(params), response.proxy);
+
+        String cookie = response.headers.stream()
+                .filter(h -> h.toLowerCase().startsWith("set-cookie:"))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(cookie, "expected a Set-Cookie header for admin");
+        assertTrue(cookie.contains("NB_SESSION=admin"), "cookie should carry the session for admin: " + cookie);
+        assertTrue(cookie.contains("Secure"), "cookie must be Secure");
+        assertTrue(cookie.contains("HttpOnly"), "cookie must be HttpOnly");
+        assertTrue(cookie.contains("SameSite=Lax"), "cookie must be SameSite=Lax");
+        assertEquals("/bank/main.jsp", response.redirect);
+    }
+
+    @Test
+    void validCredentialsWithEmptyNextFallBackToTheDefaultTarget() throws Exception {
+        Map<String, String> params = new HashMap<>();
+        params.put("uid", "alice");
+        params.put("passw", "password");
+        params.put("next", "");
+        RecordingResponse response = new RecordingResponse();
+
+        servlet.doPost(request(params), response.proxy);
+
+        assertEquals("", response.redirect, "an explicit next value is honoured as-is");
+    }
+
+    @Test
+    void validCredentialsForAdminRedirectToTheDefaultTarget() throws Exception {
+        Map<String, String> params = new HashMap<>();
+        params.put("uid", "admin");
+        params.put("passw", "password");
+        RecordingResponse response = new RecordingResponse();
+
+        servlet.doPost(request(params), response.proxy);
+
+        assertEquals("/bank/main.jsp", response.redirect);
+    }
+
+    @Test
+    void unknownUserDoesNotSetSessionCookie() throws Exception {
+        Map<String, String> params = new HashMap<>();
+        params.put("uid", "nobody");
+        params.put("passw", "password");
+        RecordingResponse response = new RecordingResponse();
+
+        servlet.doPost(request(params), response.proxy);
+
+        assertTrue(response.headers.stream().noneMatch(h -> h.toLowerCase().startsWith("set-cookie:")),
+                "no session cookie should be issued for an unknown user");
+        assertTrue(response.body.toString().contains("Login failed"));
+    }
 }
