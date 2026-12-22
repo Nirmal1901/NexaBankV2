@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NexaBank Portal 3.2 - Findings Report</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #f5f7fa; color: #1f2933; }
+    .banner { background: #1e293b; color: #ffffff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .banner h1 { margin: 0; font-size: 20px; }
+    .meta { font-size: 12px; color: #cbd5e1; text-align: right; }
+    .container { padding: 20px 28px; }
+    .summary { background: #ffffff; border: 1px solid #d9e2ec; padding: 14px 18px; margin-bottom: 18px; display: flex; gap: 24px; }
+    .badge { padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; color: #fff; display: inline-block; }
+    .critical { background: #991b1b; }
+    .high { background: #c2410c; }
+    .medium { background: #b45309; }
+    table { width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #d9e2ec; font-size: 13px; }
+    th { background: #334155; color: #ffffff; text-align: left; padding: 10px; }
+    td { padding: 10px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+    tr:nth-child(even) { background: #f8fafc; }
+    a { color: #1d4ed8; text-decoration: none; }
+    .advisory { background: #ffffff; border: 1px solid #d9e2ec; padding: 16px 20px; margin-top: 18px; }
+    .advisory h3 { margin-top: 0; color: #0f172a; }
+    code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>NexaBank Portal 3.2 - Findings Report</h1>
+    <div class="meta">
+      <div>Report Scope: 11 of 11 findings</div>
+      <div>Generated: 21-Dec-2026</div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="summary">
+      <div><strong>Critical:</strong> 3</div>
+      <div><strong>High:</strong> 4</div>
+      <div><strong>Medium:</strong> 4</div>
+      <div><strong>Total:</strong> 11</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Classification</th>
+          <th>Type</th>
+          <th>Severity</th>
+          <th>File</th>
+          <th>Line</th>
+          <th>Category</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Definitive</td><td><a href="#sqli">SQL Injection</a></td><td><span class="badge critical">Critical</span></td><td><code>src/main/java/com/nexabank/portal/repository/UserRepository.java</code></td><td>18</td><td>CWE-89</td></tr>
+        <tr><td>2</td><td>Definitive</td><td><a href="#cmdi">Command Injection</a></td><td><span class="badge critical">Critical</span></td><td><code>src/main/java/com/nexabank/portal/util/DiagnosticsUtil.java</code></td><td>8</td><td>CWE-78</td></tr>
+        <tr><td>3</td><td>Definitive</td><td><a href="#deser">Insecure Deserialization</a></td><td><span class="badge critical">Critical</span></td><td><code>src/main/java/com/nexabank/portal/util/SerializationUtil.java</code></td><td>11</td><td>CWE-502</td></tr>
+        <tr><td>4</td><td>Definitive</td><td><a href="#xxe">XML External Entity (XXE)</a></td><td><span class="badge high">High</span></td><td><code>src/main/java/com/nexabank/portal/util/XmlParserUtil.java</code></td><td>11</td><td>CWE-611</td></tr>
+        <tr><td>5</td><td>Definitive</td><td><a href="#ssrf">Server-Side Request Forgery</a></td><td><span class="badge high">High</span></td><td><code>src/main/java/com/nexabank/portal/util/NetworkClientUtil.java</code></td><td>10</td><td>CWE-918</td></tr>
+        <tr><td>6</td><td>Definitive</td><td><a href="#traversal">Path Traversal</a></td><td><span class="badge high">High</span></td><td><code>src/main/java/com/nexabank/portal/service/ReportService.java</code></td><td>15</td><td>CWE-22</td></tr>
+        <tr><td>7</td><td>Definitive</td><td><a href="#creds">Hardcoded Credentials</a></td><td><span class="badge high">High</span></td><td><code>src/main/java/com/nexabank/portal/config/AppConfig.java</code></td><td>6</td><td>CWE-798</td></tr>
+        <tr><td>8</td><td>Definitive</td><td><a href="#xss">Cross-Site Scripting</a></td><td><span class="badge medium">Medium</span></td><td><code>src/main/webapp/bank/apply.jsp</code></td><td>5</td><td>CWE-79</td></tr>
+        <tr><td>9</td><td>Definitive</td><td><a href="#redirect">Unvalidated URL Redirect</a></td><td><span class="badge medium">Medium</span></td><td><code>src/main/webapp/bank/customize.jsp</code></td><td>7</td><td>CWE-601</td></tr>
+        <tr><td>10</td><td>Definitive</td><td><a href="#crypto">Weak Password Hashing</a></td><td><span class="badge medium">Medium</span></td><td><code>src/main/java/com/nexabank/portal/util/CryptoUtil.java</code></td><td>10</td><td>CWE-328</td></tr>
+        <tr><td>11</td><td>Definitive</td><td><a href="#cookie">Insecure Session Cookie</a></td><td><span class="badge medium">Medium</span></td><td><code>src/main/java/com/nexabank/portal/controller/LoginServlet.java</code></td><td>26</td><td>CWE-614</td></tr>
+      </tbody>
+    </table>
+
+    <div class="advisory" id="sqli"><h3>1. SQL Injection (Critical)</h3><p>Untrusted input is concatenated directly into a SQL statement. Replace dynamic string building with parameterized <code>PreparedStatement</code> queries.</p></div>
+    <div class="advisory" id="cmdi"><h3>2. Command Injection (Critical)</h3><p>Input is passed directly to an OS command string. Avoid shell execution or enforce strict allowlist validation with argument arrays.</p></div>
+    <div class="advisory" id="deser"><h3>3. Insecure Deserialization (Critical)</h3><p>Arbitrary object streams are deserialized without type filtering. Use safe data formats such as JSON or restrict allowed classes.</p></div>
+    <div class="advisory" id="xxe"><h3>4. XML External Entity (High)</h3><p>The XML parser is initialized with default entity processing. Disable DTDs and external entities in <code>DocumentBuilderFactory</code>.</p></div>
+    <div class="advisory" id="ssrf"><h3>5. Server-Side Request Forgery (High)</h3><p>Outbound HTTP requests accept unvalidated URLs. Restrict destination hosts, schemes, and internal IP ranges via an allowlist.</p></div>
+    <div class="advisory" id="traversal"><h3>6. Path Traversal (High)</h3><p>File names are resolved directly against a base directory. Canonicalize paths and verify the resolved path remains inside the allowed root.</p></div>
+    <div class="advisory" id="creds"><h3>7. Hardcoded Credentials (High)</h3><p>Database passwords and API keys are embedded in source code. Load secrets from environment variables or a managed secrets store.</p></div>
+    <div class="advisory" id="xss"><h3>8. Cross-Site Scripting (Medium)</h3><p>User-controlled parameters are written directly to HTML output. Apply context-aware output encoding and a Content-Security-Policy header.</p></div>
+    <div class="advisory" id="redirect"><h3>9. Unvalidated URL Redirect (Medium)</h3><p>Redirect targets are taken from request parameters without validation. Restrict redirects to relative paths or an explicit allowlist.</p></div>
+    <div class="advisory" id="crypto"><h3>10. Weak Password Hashing (Medium)</h3><p>MD5 is used for password hashing without a salt. Use a modern password hashing algorithm such as Argon2 or bcrypt.</p></div>
+    <div class="advisory" id="cookie"><h3>11. Insecure Session Cookie (Medium)</h3><p>Session cookies omit protective attributes. Set <code>HttpOnly</code>, <code>Secure</code>, and <code>SameSite</code> flags on session cookies.</p></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<html>
+<body>
+<script type="text/javascript">
+    var params = new URLSearchParams(window.location.search);
+    var target = params.get("url");
+    document.write("Redirecting to: " + target);
+    if (target) {
+        window.location.href = target;
+    }
+</script>
+</body>
+</html>
